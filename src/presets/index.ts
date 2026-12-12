@@ -1,0 +1,1 @@
+export const presets = { 'Spatial Locality': `R 0x00000000\nR 0x00000004\nR 0x00000008\nR 0x0000000C\nR 0x00000010`, 'Temporal Locality': `R 0x00000020\nR 0x00000024\nR 0x00000020\nW 0x00000024\nR 0x00000020`, 'Conflict Misses': `R 0x00000000\nR 0x00000080\nR 0x00000100\nR 0x00000000\nR 0x00000080` } as const;
