@@ -1,33 +1,56 @@
 # L1 Cache Simulator
 
-An interactive client-side visualizer for 32-bit, byte-addressable L1 data caches. It demonstrates tag/index/offset decoding, spatial and temporal locality, hits and misses, associativity, LRU replacement, dirty write-back, and write-through memory traffic.
+An interactive, client-side visualizer for 32-bit, byte-addressable L1 data caches. It demonstrates Tag/Index/Offset address decoding, spatial and temporal locality, cache hits and misses, associativity, LRU replacement, dirty write-back evictions, and write-through memory traffic.
 
-Live app: https://luna4453.github.io/l1-cache-simulator/  
-Source: https://github.com/Luna4453/l1-cache-simulator
+* **Live Web App:** https://luna4453.github.io/l1-cache-simulator/
+* **Source Repository:** https://github.com/Luna4453/l1-cache-simulator (Public)
 
-## Project structure and architecture
+---
 
-The pure TypeScript engine in `src/engine/` has no React or DOM imports. It provides configuration validation and address decoding, trace parsing, and a serializable cache simulator. The React layer in `src/components/` renders configuration, presets, controls, address breakdown, cache lines, statistics, and the access log. `src/presets/` contains the three educational traces.
+## How to Use the Simulator
 
-Supported geometry is 64–1024-byte caches, 4–32-byte blocks, direct-mapped/2-way/4-way/fully associative layouts, LRU replacement, and write-through/no-write-allocate or write-back/write-allocate policies. The implementation intentionally excludes L2/L3, coherence, virtual memory, timing, step-back, miss classification, and export features.
+1. Open the live app at **https://luna4453.github.io/l1-cache-simulator/** in any modern browser (no installation required).
+2. Choose your **Cache Configuration** on the left (Cache Size, Block Size, Associativity, and Write Policy). Changing any parameter automatically resets the simulation.
+3. Enter your own custom memory addresses in the **Trace Editor**—one access per line in `<R|W> <hex_address>` format (e.g., `R 0x0000`, `W 0x0040`; blank lines and `#` comments are ignored)—or choose one of the three built-in presets (**Spatial Locality**, **Temporal Locality**, or **Conflict Misses**) as quick-start options.
+4. Click **Step Forward** to inspect each access one line at a time, **Run All** to execute the entire trace, or **Reset** to clear the cache and statistics.
 
-## Prompt and development
+---
 
-Requirements are defined in [`prompts/spec.md`](prompts/spec.md). OpenAI Codex used that specification to guide the architecture, required behaviors, tests, UI scope, deployment workflow, and rubric-aligned documentation.
+## Agent Prompt Files Used
 
-## Local development
+* **`prompts/spec.md`**: The approved project specification used to prompt OpenAI Codex. It defined the required cache geometry, 32-bit address math, trace format, edge cases, UI scope, decoupling of engine and UI, automated test requirements, and GitHub Pages deployment setup.
 
-Requires Node.js 18+ and npm.
+---
+
+## Project Structure & Architecture
+
+* **`src/engine/`**: Pure TypeScript simulation engine with zero React or DOM imports. Handles configuration validation, unsigned 32-bit address decoding, trace parsing/error reporting, and deterministic L1 cache simulation.
+* **`src/components/`**: React UI components for the configuration panel, trace editor, execution controls, Tag/Index/Offset breakdown bar, cache state table, statistics dashboard, and access log.
+* **`src/presets/`**: The three built-in educational memory access traces.
+* **`tests/`**: Automated Vitest unit and edge-case test suite targeting `src/engine/`.
+* **`.github/workflows/deploy.yml`**: GitHub Actions workflow that builds and deploys `dist/` to GitHub Pages on every push to `main`.
+
+Supported geometry includes 64–1024-byte caches, 4–32-byte blocks, Direct-Mapped / 2-Way / 4-Way / Fully Associative layouts, LRU replacement, and Write-Back (Write-Allocate) or Write-Through (No-Write-Allocate) policies.
+
+---
+
+## Local Setup, Running, and Testing
+
+**Prerequisites:** Node.js 18+ and npm. No environment variables or `.env` files are required.
 
 ```bash
+# 1. Clone the repository
+git clone [https://github.com/Luna4453/l1-cache-simulator.git](https://github.com/Luna4453/l1-cache-simulator.git)
+cd l1-cache-simulator
+
+# 2. Install dependencies
 npm ci
+
+# 3. Start the local development server
 npm run dev
+
+# 4. Run the automated test suite (Vitest)
 npm test
+
+# 5. Create a production build in dist/
 npm run build
-```
-
-Runtime dependencies are React and React DOM. Development/build dependencies are TypeScript, Vite, the Vite React plugin, Vitest, jsdom, and React type definitions. Vite uses `base: './'` for GitHub Pages; pushes to `main` run `.github/workflows/deploy.yml`, which installs with `npm ci`, builds, and publishes `dist/`.
-
-## Design decisions and limitations
-
-Addresses are validated as unsigned 32-bit values. Cache lines store valid, dirty, tag, and recency metadata; LRU ranks are derived from access timestamps. Configuration changes create a fresh simulator, and invalid combinations surface an inline UI error. The UI is educational rather than cycle-accurate: it models hit/miss outcomes and memory writes, not latency, buses, or concurrency.
